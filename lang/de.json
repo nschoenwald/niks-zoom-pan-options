@@ -7,11 +7,11 @@
       },
       "max-zoom-override": {
         "name": "Maximalen Zoom überschreiben",
-        "hint": "Überschreibt die Obergrenze des Zooms (kann nicht über den anfänglichen Szenenzoom hinaus begrenzen). Höher bedeutet, dass du Details näher sehen kannst. 3 ist der Foundry-Standard (bis zu 3-fache Vergrößerung)."
+        "hint": "Überschreibt die Obergrenze des Zooms (kann nicht über den anfänglichen Szenenzoom hinaus begrenzen). Höher bedeutet, dass du Details näher sehen kannst. 3 ist der Foundry-Standard (bis zu 3-fache Vergrößerung). Muss größer als 0 sein."
       },
       "min-zoom-override": {
         "name": "Minimalen Zoom überschreiben",
-        "hint": "Überschreibt die Untergrenze des Zooms (kann nicht über den anfänglichen Szenenzoom hinaus begrenzen). Niedriger bedeutet, dass du mehr von der Szene auf einmal siehst. 1 ist der Foundry-Standard (bis zu 1-facher Pixel-zu-Pixel-Skalierung, plus Rand)."
+        "hint": "Überschreibt die Untergrenze des Zooms (kann nicht über den anfänglichen Szenenzoom hinaus begrenzen). Niedriger bedeutet, dass du mehr von der Szene auf einmal siehst. 1 ist der Foundry-Standard (bis zu 1-facher Pixel-zu-Pixel-Skalierung, plus Rand). Muss größer als 0 sein."
       },
       "pan-zoom-mode": {
         "name": "Verschiebe-/Zoommodus",
@@ -35,9 +35,13 @@
         "name": "Zoomgeschwindigkeit",
         "hint": "Multipliziert die Zoomgeschwindigkeit. Für manche Touchpads sind 0,1 oder 10 besser. 0 für das Standardverhalten von Foundry (das die „Intensität“ des Scrollens ignoriert und sich auf Touchpads schlechter anfühlt)."
       },
+      "zoom-to-cursor": {
+        "name": "Zum Mauszeiger zoomen",
+        "hint": "Beim Zoomen mit dem Mausrad oder durch Aufziehen/Zusammenziehen auf dem Touchpad bleibt die Stelle unter dem Mauszeiger an ihrem Platz, statt zur Bildschirmmitte zu zoomen."
+      },
       "pan-speed-multiplier": {
-        "name": "Verschiebegeschwindigkeit (Touchpad-Modus)",
-        "hint": "Multipliziert die Verschiebegeschwindigkeit im Touchpad- oder Alternativmodus. Standard ist 1, was ungefähr der Geschwindigkeit beim Ziehen der Szene mit der rechten Maustaste entspricht."
+        "name": "Verschiebegeschwindigkeit (Scrollen)",
+        "hint": "Multipliziert die Verschiebegeschwindigkeit, wenn Scrollen die Szene verschiebt: im Touchpad- und Alternativmodus sowie beim horizontalen Scrollen im Mausmodus, wenn es auf Verschieben eingestellt ist. Standard ist 1, was ungefähr der Geschwindigkeit beim Ziehen der Szene mit der rechten Maustaste entspricht."
       }
     },
     "keybindings": {
@@ -52,6 +56,9 @@
         "Touchpad": "Nik's Zoom / Pan Options: Touchpad-Modus aktiviert.",
         "Alternative": "Nik's Zoom / Pan Options: Alternativmodus aktiviert."
       }
+    },
+    "notifications": {
+      "touchpad-zoom-speed": "Nik's Zoom / Pan Options: Zoomgeschwindigkeit auf {speed} gesetzt, damit das Zoomen mit dem Touchpad flüssig ist. Du kannst sie in den Moduleinstellungen ändern."
     },
     "dialogs": {
       "setup": {

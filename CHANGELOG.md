@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.8.0] - 2026-11-28
+### Added
+- **Zoom toward cursor** (new setting, off by default): zooming with the scroll wheel or a touchpad pinch keeps the spot under the mouse cursor in place, instead of zooming toward the center of the screen.
+- **Touchpad zoom speed**: switching to Touchpad mode (in the settings or with the keybinding) while the zoom speed is 0 sets it to 10, the same as the setup prompt, so pinch-zooming is smooth instead of jumpy. A notification tells you about it.
+
+### Fixed
+- **Alternative mode**: Shift+scroll now pans the canvas sideways on macOS too. Before, it did nothing there.
+- **Starting zoom of a scene**: a scene without a saved initial view no longer opens at a zoom level that depends on the scene you viewed before.
+- **Touchpad rotation**: Shift+scroll and Ctrl+Shift+scroll now work the same way for placing tokens or templates and for rotating tokens, tiles and other objects already on the scene: Shift turns in small steps, Ctrl+Shift in large steps.
+- **Rotating with a touchpad no longer spins objects**: in Touchpad and Alternative mode, one swipe no longer rotates a selected token or tile many times over. Each mouse-wheel notch still turns it one step.
+- **Middle-click autoscroll**: with "Middle-mouse to pan" on, the browser's middle-click autoscroll now only stays off over the canvas. It works again in journals, the chat log and sheets.
+- **Zoom limits**: a minimum or maximum zoom setting of 0 or less no longer breaks zooming. Such values are ignored and the default is used.
+
+### Changed
+- The "Pan speed" setting is now called "Pan speed (scroll panning)" and says that it also applies to horizontal scrolling in Mouse mode.
+
 ## [14.7.3] - 2026-11-22
 ### Changed
 - **French translation**: Reviewed by Kameleau, with corrections to the zoom limit, touchpad and scrolling descriptions. Thank you!

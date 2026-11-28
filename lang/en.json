@@ -7,11 +7,11 @@
       },
       "max-zoom-override": {
         "name": "Maximum zoom override",
-        "hint": "Override for the maximum zoom scale limit (cannot limit beyond initial scene zoom), higher means you can see details closer. 3 is the Foundry default (up to x3 scaling)."
+        "hint": "Override for the maximum zoom scale limit (cannot limit beyond initial scene zoom), higher means you can see details closer. 3 is the Foundry default (up to x3 scaling). Must be greater than 0."
       },
       "min-zoom-override": {
         "name": "Minimum zoom override",
-        "hint": "Override for the minimum zoom scale limit (cannot limit beyond initial scene zoom), lower means you can see more of the scene at once. 1 is the Foundry default (down to x1 pixel-to-pixel scaling, plus padding)."
+        "hint": "Override for the minimum zoom scale limit (cannot limit beyond initial scene zoom), lower means you can see more of the scene at once. 1 is the Foundry default (down to x1 pixel-to-pixel scaling, plus padding). Must be greater than 0."
       },
       "pan-zoom-mode": {
         "name": "Pan/zoom mode",
@@ -35,9 +35,13 @@
         "name": "Zoom speed",
         "hint": "Multiplies zoom speed, affecting scaling speed. 0.1 or 10 might be better for some touchpads. 0 for default Foundry behavior (which ignores scroll \"intensity\", and feels worse for touchpads)."
       },
+      "zoom-to-cursor": {
+        "name": "Zoom toward cursor",
+        "hint": "Zooming with the scroll wheel or a touchpad pinch keeps the spot under the mouse cursor in place, instead of zooming toward the center of the screen."
+      },
       "pan-speed-multiplier": {
-        "name": "Pan speed (for touchpad mode)",
-        "hint": "Multiplies pan speed if you're using touchpad/alternative mode. Defaults to 1, which should be close to the pan speed when right-click-dragging the canvas."
+        "name": "Pan speed (scroll panning)",
+        "hint": "Multiplies pan speed when scrolling pans the canvas: in Touchpad and Alternative mode, and for horizontal scroll in Mouse mode when it is set to pan. Defaults to 1, which should be close to the pan speed when right-click-dragging the canvas."
       }
     },
     "keybindings": {
@@ -52,6 +56,9 @@
         "Touchpad": "Nik's Zoom / Pan Options: Touchpad mode enabled.",
         "Alternative": "Nik's Zoom / Pan Options: Alternative mode enabled."
       }
+    },
+    "notifications": {
+      "touchpad-zoom-speed": "Nik's Zoom / Pan Options: Zoom speed set to {speed} for smooth touchpad zooming. You can change it in the module settings."
     },
     "dialogs": {
       "setup": {

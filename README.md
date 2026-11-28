@@ -6,13 +6,14 @@ Adds touchpad and scroll wheel pan and zoom controls, along with other canvas na
 
 - **Pan/Zoom Modes**:
   - **Mouse**: Standard Foundry controls (wheel to zoom, Shift/Ctrl + wheel to rotate), with configurable horizontal scroll handling (ignore by default or pan horizontally for mouse thumb wheels like Logitech MX Master).
-  - **Touchpad**: Natural two-finger panning, two-finger pinch or Ctrl+scroll to zoom, Shift + scroll to rotate with trackpad dampening.
+  - **Touchpad**: Natural two-finger panning, two-finger pinch or Ctrl+scroll to zoom. Rotate with trackpad dampening: Shift + scroll in small steps, Ctrl + Shift + scroll in large steps. Ctrl + scroll zooms here, so to change a dragged token's elevation use Ctrl + Shift + scroll.
   - **Alternative**: Pan with drag, wheel, or Shift+wheel; zoom with pinch or Ctrl+wheel; rotate with Alt + Shift + wheel.
 - **Horizontal Scroll Behavior**: In Mouse mode, configure horizontal scrolling (e.g., Logitech MX Master thumb wheels or tilt wheels) to ignore (default), pan the canvas horizontally, or zoom.
-- **Placement Rotation Dampening**: Smooth 5° rotation steps for template and token placement workflows in Touchpad mode, preventing high-frequency trackpad bursts from spinning previews.
-- **Middle-Mouse Drag Pan**: Middle-click drag to pan the canvas just like right-click drag, while preventing unwanted browser autoscroll overlay icons. Also works while drawing a region, drawing, wall or other shape, without interrupting it.
-- **Custom Min/Max Zoom Limits**: Configurable overrides for scene zoom scale limits with dynamic viewport resize synchronization.
-- **Keybinding Toggles**: Easily switch between Mouse, Touchpad, and Alternative modes on the fly.
+- **Rotation Dampening**: In Touchpad and Alternative mode, scroll input is gathered before rotating, so a trackpad swipe doesn't spin the target. In Touchpad mode, template and token placement previews turn in smooth small steps. Tokens, tiles and other objects already on the scene (and placement previews in Alternative mode) turn one step per mouse-wheel notch.
+- **Zoom Toward Cursor** (optional): Zooming with the scroll wheel or a pinch keeps the spot under the mouse cursor in place, instead of zooming toward the center of the screen.
+- **Middle-Mouse Drag Pan**: Middle-click drag to pan the canvas just like right-click drag, while preventing the browser's autoscroll icon over the canvas (autoscroll still works in journals, chat and sheets). Also works while drawing a region, drawing, wall or other shape, without interrupting it.
+- **Custom Min/Max Zoom Limits**: Configurable overrides for scene zoom scale limits (values above 0) with dynamic viewport resize synchronization.
+- **Keybinding Toggles**: Easily switch between Mouse, Touchpad, and Alternative modes on the fly. Switching to Touchpad mode with a zoom speed of 0 sets it to 10 for smooth pinch-zooming.
 - **First-Time Setup Prompt**: On first load, choose Mouse or Touchpad and settings are tuned accordingly (closing the prompt asks again next time).
 
 ---

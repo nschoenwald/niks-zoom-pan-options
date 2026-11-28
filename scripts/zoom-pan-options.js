@@ -1,8 +1,6 @@
 const MODULE_ID = 'niks-zoom-pan-options'
 
 let isConflictingWithLockView = false
-let _savedOnMouseDown = null
-let _middleMouseDownBlockerActive = false
 // the pointermove listener attached for an active middle-click drag, so it can be detached again
 let _middleDragMoveHandler = null
 // screen position of the last pointer event of a "standalone" middle-click pan (see startStandaloneMiddlePan)
@@ -37,11 +35,14 @@ function localizeKeybinding(scope, str) {
   return game.i18n.localize(MODULE_ID + '.keybindings.' + scope + '.' + str)
 }
 
+// zoom factors of 0, negative or non-numeric values would break the limits (division by zero, negative scale)
+const positiveOr = (value, fallback) => (Number.isFinite(value) && value > 0 ? value : fallback)
+
 const updateMinMaxZoomLimits = () => {
   const c = globalThis.canvas
   if (!c?.scene) return
-  const maxZoomFactor = getSetting('max-zoom-override') ?? 3
-  const minZoomFactor = getSetting('min-zoom-override-v2') ?? 1
+  const maxZoomFactor = positiveOr(getSetting('max-zoom-override'), 3)
+  const minZoomFactor = positiveOr(getSetting('min-zoom-override-v2'), 1)
   // code based on the fvtt getDimensions function, which defaults to particular min and max scale values;
   // in my code here I repeat the calculation but allow changing the factors
   const sceneDimensions = c.dimensions ?? c.scene.getDimensions()
@@ -69,6 +70,10 @@ const updateMinMaxZoomLimits = () => {
   if (c.dimensions?.scale) {
     c.dimensions.scale.min = minZoom
     c.dimensions.scale.max = maxZoom
+    // Foundry clamped the default scale (used for scenes without an initial view) against the limits of the
+    // previous scene, because canvas.dimensions is computed before canvasInit. Recompute it the same way.
+    const s = sourceGridSize / 100
+    c.dimensions.scale.default = Math.clamp(0.5 / s, minZoom, maxZoom)
   }
 }
 
@@ -77,66 +82,72 @@ const updateMinMaxZoomLimits = () => {
  * Foundry's MouseManager#_activateListeners is overridden (via libWrapper) to attach this handler instead.
  */
 class ZoomPanWheelHandler {
+  #rotationAccumulator = 0
+  #lastRotationTime = 0
+
   /**
-   * The timestamp of the last mousewheel event.
-   * @type {number}
+   * Scroll distance (in pixels) per rotation step.
+   * Touchpad placement previews rotate locally, so they get fine steps. Placed objects are rotated through a document
+   * update per step, so one step needs about one mouse-wheel notch (~100 px); Alternative-mode placement uses the same
+   * per-notch steps, as before.
    */
-  #wheelTime = 0
+  static FINE_ROTATION_THRESHOLD = 40
+  static NOTCH_ROTATION_THRESHOLD = 100
 
   /**
-   * Specify a rate limit for mouse wheel to gate repeated scrolling.
-   * This is especially important for continuous scrolling mice which emit hundreds of events per second.
-   * This designates a minimum number of milliseconds which must pass before another wheel event is handled
-   * @type {number}
-   */
-  static MOUSE_WHEEL_RATE_LIMIT = 50
-
-  /* -------------------------------------------- */
-
-  /** ZPO:  utility function */
-  debounceRotationByRateLimit() {
-    const t = Date.now()
-    if ((t - this.#wheelTime) < ZoomPanWheelHandler.MOUSE_WHEEL_RATE_LIMIT)
-      return false
-    this.#wheelTime = t
-    return true
-  }
-
-  #placementRotationAccumulator = 0
-  #lastPlacementRotationTime = 0
-
-  /**
-   * Rotate active placement preview (template or token) with touchpad sensitivity dampening.
-   * Accumulates trackpad scroll delta before triggering a rotation step.
+   * Rotate a placement preview or the controlled/hovered placeables with sensitivity dampening.
+   * Accumulates the scroll delta before triggering a rotation step, so a trackpad swipe (which sends dozens of wheel
+   * events, plus momentum) doesn't spin the target.
    * @param {CanvasLayer} layer
    * @param {WheelEvent} event
-   * @param {boolean} precise
+   * @param {object} options
+   * @param {boolean} options.coarse     Rotate in large steps (passed to the layer as `shiftKey`)
+   * @param {number} options.threshold   Scroll distance per step
+   * @param {number} options.maxSteps    Maximum steps per wheel event
+   * @param {boolean} [options.immediateFirstStep]  Rotate one step right away on the first event after a pause, so a
+   *                                                single wheel notch always rotates, whatever its delta
    * @returns {boolean}
    */
-  _rotatePlacedTarget(layer, event, precise = true) {
+  _rotateDampened(layer, event, { coarse, threshold, maxSteps, immediateFirstStep = false }) {
     const now = Date.now()
-    if ((now - this.#lastPlacementRotationTime) > 250) {
-      this.#placementRotationAccumulator = 0
+    const isNewGesture = (now - this.#lastRotationTime) > 250
+    if (isNewGesture) {
+      this.#rotationAccumulator = 0
     }
-    this.#lastPlacementRotationTime = now
+    this.#lastRotationTime = now
 
     const delta = event.delta ?? (event.deltaY === 0 ? event.deltaX : event.deltaY)
-    this.#placementRotationAccumulator += delta
+    if (isNewGesture && immediateFirstStep && delta) {
+      layer._onMouseWheel({ delta: Math.sign(delta), shiftKey: coarse })
+      return true
+    }
+    this.#rotationAccumulator += delta
 
-    const TOUCHPAD_ROTATION_THRESHOLD = 40
-    if (Math.abs(this.#placementRotationAccumulator) >= TOUCHPAD_ROTATION_THRESHOLD) {
-      const steps = Math.trunc(this.#placementRotationAccumulator / TOUCHPAD_ROTATION_THRESHOLD)
-      this.#placementRotationAccumulator -= steps * TOUCHPAD_ROTATION_THRESHOLD
-      const maxSteps = Math.min(Math.abs(steps), 2)
+    if (Math.abs(this.#rotationAccumulator) >= threshold) {
+      const steps = Math.trunc(this.#rotationAccumulator / threshold)
+      this.#rotationAccumulator -= steps * threshold
+      const stepCount = Math.min(Math.abs(steps), maxSteps)
       const sign = Math.sign(steps)
-      for (let i = 0; i < maxSteps; i++) {
+      for (let i = 0; i < stepCount; i++) {
         layer._onMouseWheel({
           delta: sign,
-          shiftKey: !precise,
+          shiftKey: coarse,
         })
       }
     }
     return true
+  }
+
+  _rotateFine(layer, event, coarse) {
+    return this._rotateDampened(layer, event, {
+      coarse, threshold: ZoomPanWheelHandler.FINE_ROTATION_THRESHOLD, maxSteps: 2,
+    })
+  }
+
+  _rotateByNotch(layer, event, coarse) {
+    return this._rotateDampened(layer, event, {
+      coarse, threshold: ZoomPanWheelHandler.NOTCH_ROTATION_THRESHOLD, maxSteps: 1, immediateFirstStep: true,
+    })
   }
 
   /**
@@ -194,9 +205,13 @@ class ZoomPanWheelHandler {
       }
     }
 
+    // Touchpad mode rotates with Shift (fine steps) or Ctrl+Shift (coarse steps), for placement previews and placed
+    // objects alike
+    const touchpadCoarse = isCtrl
+
     // Case 2.1 - active placement rotation (regions/templates or tokens) in Touchpad mode
     if (mode === 'Touchpad' && isShift && placementLayer) {
-      return checkZoomLock() && this._rotatePlacedTarget(placementLayer, event, isShift && !isCtrl)
+      return checkZoomLock() && this._rotateFine(placementLayer, event, touchpadCoarse)
     }
 
     // Case 2.2 - active layer handling (e.g. placeable rotation) for non-standard pan/zoom mode
@@ -206,25 +221,16 @@ class ZoomPanWheelHandler {
     if (layerPossiblyHasRotatableObjects && currentlyHasRotationTarget) {
       // (Mouse mode with Ctrl/Shift is already handled in Case 2)
       if (mode === 'Touchpad' && isShift) {
-        return this.debounceRotationByRateLimit() && checkZoomLock() && layer._onMouseWheel({
-          delta: event.delta,
-          shiftKey: isShift && !isCtrl,
-        })
+        return checkZoomLock() && this._rotateByNotch(layer, event, touchpadCoarse)
       }
       if (mode === 'Alternative' && isAlt && (isCtrl || isShift)) {
-        return this.debounceRotationByRateLimit() && checkZoomLock() && layer._onMouseWheel({
-          delta: event.delta,
-          shiftKey: isShift,
-        })
+        return checkZoomLock() && this._rotateByNotch(layer, event, isShift)
       }
     }
 
     // Case 2.3 - active placement rotation in Alternative mode
     if (mode === 'Alternative' && isAlt && (isCtrl || isShift) && placementLayer) {
-      return this.debounceRotationByRateLimit() && checkZoomLock() && placementLayer._onMouseWheel({
-        delta: event.delta,
-        shiftKey: isShift,
-      })
+      return checkZoomLock() && this._rotateByNotch(placementLayer, event, isShift)
     }
 
     // ZPO:  detailed override/rewrite for zooming and panning
@@ -260,9 +266,9 @@ class ZoomPanWheelHandler {
 
     // Case 4 - pan the canvas horizontally (shift+scroll)
     if (mode === 'Alternative' && isShift) {
-      // noinspection JSSuspiciousNameCombination
+      // event.delta is deltaY, or deltaX when the OS already turned Shift+wheel into a horizontal scroll (macOS)
       return panWithMultiplier({
-        deltaX: deltaY, // (this is intentionally passing Y for X)
+        deltaX: event.delta,
         deltaY: 0,
       })
     }
@@ -292,21 +298,25 @@ function zoom(event) {
   const c = globalThis.canvas
   if (!c?.stage?.scale || !c?.stage?.pivot) return
   const scale = c.stage.scale.x // scale x and scale y are the same
-  const targetScale = scaleChangeRatio * scale
   // Prefer canvas.dimensions values (set on V13), fall back to CONFIG.Canvas (set on both V13/V14)
   const max = c.dimensions?.scale?.max ?? CONFIG.Canvas.maxZoom
   const min = c.dimensions?.scale?.min ?? CONFIG.Canvas.minZoom
-  if (targetScale > max || targetScale < min) {
-    if (scale === max || scale === min) {
-      console.debug("Nik's Zoom / Pan Options |", `scale is at limit (${scale})`)
-      return
-    }
-    console.debug("Nik's Zoom / Pan Options |", `scale (${targetScale}) would exceed limit, bounding to interval [${min}, ${max}].`)
-    c.pan({ x: c.stage.pivot.x, y: c.stage.pivot.y, scale: Math.clamp(targetScale, min, max) })
-    return
+  // _constrainView would clamp too, but the zoom-to-cursor pivot must be computed with the final scale
+  const newScale = Math.clamp(scaleChangeRatio * scale, min, max)
+  if (newScale === scale) return
+
+  let { x, y } = c.stage.pivot
+  // Keep the canvas point under the cursor in place. Events from other callers (e.g. Canvas#_onMouseWheel called
+  // by other modules) may have no cursor position; those zoom around the screen center like Foundry does.
+  if (getSetting('zoom-to-cursor') && Number.isFinite(event?.clientX) && Number.isFinite(event?.clientY)) {
+    const { x: centerX, y: centerY } = c.stage.position // the screen center, see Canvas#_onResize
+    const cursorX = x + ((event.clientX - centerX) / scale)
+    const cursorY = y + ((event.clientY - centerY) / scale)
+    const ratio = scale / newScale
+    x = cursorX - ((cursorX - x) * ratio)
+    y = cursorY - ((cursorY - y) * ratio)
   }
-  /** note:  minZoom and maxZoom will be applied to canvas.dimensions.scale.max (etc) and then used in _constrainView */
-  c.pan({ x: c.stage.pivot.x, y: c.stage.pivot.y, scale: targetScale })
+  c.pan({ x, y, scale: newScale })
 }
 
 function panWithMultiplier(event) {
@@ -320,18 +330,15 @@ function panWithMultiplier(event) {
   c.pan({ x, y })
 }
 
+// prevents the browser's middle-click autoscroll icon on the canvas; elsewhere (journals, chat, sheets) it stays
+const preventMiddleClickAutoscrollOnCanvas = (event) => {
+  if (event.button === 1 && event.target?.id === 'board') event.preventDefault()
+}
+
 function disableMiddleMouseScrollIfMiddleMousePanIsActive(isActive) {
-  if (isActive) {
-    if (_middleMouseDownBlockerActive) return
-    // this will prevent middle-click from showing the scroll icon
-    _savedOnMouseDown = document.body.onmousedown
-    document.body.onmousedown = function (e) { if (e.button === 1) return false }
-    _middleMouseDownBlockerActive = true
-  } else if (_middleMouseDownBlockerActive) {
-    document.body.onmousedown = _savedOnMouseDown
-    _savedOnMouseDown = null
-    _middleMouseDownBlockerActive = false
-  }
+  // removing first keeps a single listener, whatever the order of calls
+  document.removeEventListener('mousedown', preventMiddleClickAutoscrollOnCanvas, true)
+  if (isActive) document.addEventListener('mousedown', preventMiddleClickAutoscrollOnCanvas, true)
 }
 
 const detachMiddleDragMoveHandler = () => {
@@ -346,6 +353,19 @@ const disableBrowserGesturesIfTouchpad = (panZoomMode) => {
     document.body.style.overscrollBehaviorX = 'none'
   } else if (document.body.style.overscrollBehaviorX === 'none') {
     document.body.style.overscrollBehaviorX = ''
+  }
+}
+
+// Touchpad pinch-zoom sends many small wheel events; with the fixed 5% steps of zoom speed 0 it zooms in jumps.
+// Switching to Touchpad mode (setting or keybinding) therefore applies the touchpad zoom speed of the setup prompt.
+const TOUCHPAD_ZOOM_SPEED = 10
+
+const onPanZoomModeChange = (mode) => {
+  disableBrowserGesturesIfTouchpad(mode)
+  if (mode === 'Touchpad' && getSetting('zoom-speed-multiplier') === 0) {
+    game.settings.set(MODULE_ID, 'zoom-speed-multiplier', TOUCHPAD_ZOOM_SPEED)
+    ui.notifications?.info(game.i18n.format(`${MODULE_ID}.notifications.touchpad-zoom-speed`,
+      { speed: TOUCHPAD_ZOOM_SPEED }))
   }
 }
 
@@ -731,7 +751,7 @@ Hooks.on('init', function () {
       'Touchpad': localizeSetting('pan-zoom-mode', 'choice_touchpad'),
       'Alternative': localizeSetting('pan-zoom-mode', 'choice_alternative'),
     },
-    onChange: disableBrowserGesturesIfTouchpad,
+    onChange: onPanZoomModeChange,
     default: 'Mouse',
   })
   registerSetting('mouse-horizontal-scroll', {
@@ -809,6 +829,14 @@ Hooks.on('init', function () {
     default: 0,
     type: Number,
   })
+  registerSetting('zoom-to-cursor', {
+    name: localizeSetting('zoom-to-cursor', 'name'),
+    hint: localizeSetting('zoom-to-cursor', 'hint'),
+    scope: 'client',
+    config: true,
+    default: false,
+    type: Boolean,
+  })
   registerSetting('pan-speed-multiplier', {
     name: localizeSetting('pan-speed-multiplier', 'name'),
     hint: localizeSetting('pan-speed-multiplier', 'hint'),
@@ -831,7 +859,7 @@ Hooks.on('init', function () {
     const currentPan = game.settings.get(MODULE_ID, 'pan-speed-multiplier')
 
     if (currentMode === 'Touchpad' && (currentZoom !== 10 || currentPan !== 1)) {
-      game.settings.set(MODULE_ID, 'zoom-speed-multiplier', 10)
+      game.settings.set(MODULE_ID, 'zoom-speed-multiplier', TOUCHPAD_ZOOM_SPEED)
       game.settings.set(MODULE_ID, 'pan-speed-multiplier', 1)
     }
     game.settings.set(MODULE_ID, 'touchpad-defaults-updated', true)
@@ -941,9 +969,10 @@ Hooks.once('ready', async () => {
   })
   if (!choice) return
   if (choice === 'touchpad') {
-    await game.settings.set(MODULE_ID, 'pan-zoom-mode', 'Touchpad')
-    await game.settings.set(MODULE_ID, 'zoom-speed-multiplier', 10)
+    // speeds first, so switching the mode doesn't also announce the zoom speed change
+    await game.settings.set(MODULE_ID, 'zoom-speed-multiplier', TOUCHPAD_ZOOM_SPEED)
     await game.settings.set(MODULE_ID, 'pan-speed-multiplier', 1)
+    await game.settings.set(MODULE_ID, 'pan-zoom-mode', 'Touchpad')
   }
   await game.settings.set(MODULE_ID, 'first-time-setup-done', true)
 })
