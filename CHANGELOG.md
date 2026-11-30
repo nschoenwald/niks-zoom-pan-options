@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.8.2] - 2026-11-30
+### Changed
+- **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
+
 ## [14.8.1] - 2026-11-30
 ### Changed
 - **French translation**: 4 texts whose English changed recently show in English until their updated French has been reviewed.
