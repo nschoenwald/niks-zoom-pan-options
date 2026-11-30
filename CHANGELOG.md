@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.8.1] - 2026-11-30
+### Changed
+- **French translation**: 4 texts whose English changed recently show in English until their updated French has been reviewed.
+
 ## [14.8.0] - 2026-11-28
 ### Added
 - **Zoom toward cursor** (new setting, off by default): zooming with the scroll wheel or a touchpad pinch keeps the spot under the mouse cursor in place, instead of zooming toward the center of the screen.

@@ -6,12 +6,10 @@
         "hint": "Appuyez sur le bouton central de la souris pour déplacer le canevas, au lieu de ne rien faire par défaut."
       },
       "max-zoom-override": {
-        "name": "Remplacement du zoom maximal",
-        "hint": "Remplace la limite maximale d'échelle de zoom (ne peut pas limiter au-delà du zoom initial de la scène) ; une valeur plus élevée permet de voir les détails de plus près. 3 est la valeur par défaut de Foundry (jusqu'à un facteur de x3)."
+        "name": "Remplacement du zoom maximal"
       },
       "min-zoom-override": {
-        "name": "Remplacement du zoom minimum",
-        "hint": "Remplace la limite minimale d'échelle de zoom (ne peut pas limiter au-delà du zoom initial de la scène) ; une valeur plus basse permet de voir une plus grande partie de la scène à la fois. 1 est la valeur par défaut de Foundry (jusqu'à une mise à l'échelle pixel pour pixel de x1, plus les marges)."
+        "name": "Remplacement du zoom minimum"
       },
       "pan-zoom-mode": {
         "name": "Mode déplacement/zoom",
@@ -34,10 +32,6 @@
       "zoom-speed-multiplier": {
         "name": "Vitesse du zoom",
         "hint": "Multiplie la vitesse du zoom, affectant la vitesse de mise à l'échelle. 0,1 ou 10 pourrait être préférable pour certains pavés tactiles. 0 pour le comportement par défaut de Foundry (qui ignore l'intensité du défilement et semble pire pour les pavés tactiles)."
-      },
-      "pan-speed-multiplier": {
-        "name": "Vitesse de déplacement (pour le mode pavé tactile)",
-        "hint": "Multiplie la vitesse de déplacement si vous utilisez le pavé tactile/le mode alternatif. La valeur par défaut est 1, ce qui devrait être proche de la vitesse de déplacement obtenue lors du glissement avec un clic droit sur le canevas."
       }
     },
     "keybindings": {
