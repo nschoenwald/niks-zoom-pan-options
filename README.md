@@ -1,5 +1,8 @@
 # Nik's Zoom / Pan Options
 
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-zoom-pan-options/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-zoom-pan-options/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-zoom-pan-options/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-zoom-pan-options/releases)
+
 Adds touchpad and scroll wheel pan and zoom controls, along with other canvas navigation options for Foundry VTT.
 
 ## Features
