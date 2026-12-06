@@ -6,10 +6,12 @@
         "hint": "Appuyez sur le bouton central de la souris pour déplacer le canevas, au lieu de ne rien faire par défaut."
       },
       "max-zoom-override": {
-        "name": "Remplacement du zoom maximal"
+        "name": "Remplacement du zoom maximal",
+        "hint": "Remplacement de la limite maximale d'échelle de zoom (ne peut pas limiter au-delà du zoom initial de la scène), une valeur plus élevée permet de voir les détails de plus près. 3 est la valeur par défaut de Foundry (jusqu'à un facteur de x3). Doit être supérieur à 0."
       },
       "min-zoom-override": {
-        "name": "Remplacement du zoom minimum"
+        "name": "Remplacement du zoom minimum",
+        "hint": "Remplacement de la limite minimale d'échelle de zoom (ne peut pas limiter au-delà du zoom initial de la scène) ; une valeur plus basse permet de voir une plus grande partie de la scène à la fois. 1 est la valeur par défaut de Foundry (jusqu'à une mise à l'échelle pixel pour pixel de x1, plus les marges). Doit être supérieur à 0."
       },
       "pan-zoom-mode": {
         "name": "Mode déplacement/zoom",
@@ -32,6 +34,14 @@
       "zoom-speed-multiplier": {
         "name": "Vitesse du zoom",
         "hint": "Multiplie la vitesse du zoom, affectant la vitesse de mise à l'échelle. 0,1 ou 10 pourrait être préférable pour certains pavés tactiles. 0 pour le comportement par défaut de Foundry (qui ignore l'intensité du défilement et semble pire pour les pavés tactiles)."
+      },
+      "zoom-to-cursor": {
+        "name": "Zoomer vers le curseur",
+        "hint": "Zoomer avec la molette ou en pinçant sur un pavé tactile garde en place le point sous le curseur de la souris, au lieu de zoomer vers le centre de l'écran."
+      },
+      "pan-speed-multiplier": {
+        "name": "Vitesse de défilement (déplacement par molette)",
+        "hint": "Multiplie la vitesse de panoramique lorsque le défilement déplace le canevas : en mode Pavé tactile et Alternatif, ainsi que pour le défilement horizontal en mode Souris lorsqu'il est réglé sur le panoramique. La valeur par défaut est de 1, ce qui devrait correspondre approximativement à la vitesse de panoramique obtenue en faisant glisser le canevas avec le bouton droit."
       }
     },
     "keybindings": {
@@ -46,6 +56,9 @@
         "Touchpad": "Nik's Zoom / Pan Options : mode pavé tactile activé.",
         "Alternative": "Nik's Zoom / Pan Options : mode alternatif activé."
       }
+    },
+    "notifications": {
+      "touchpad-zoom-speed": "Nik's Zoom / Pan Options : vitesse de zoom réglée sur {speed} pour un zoom fluide au pavé tactile. Vous pouvez la modifier dans les paramètres du module."
     },
     "dialogs": {
       "setup": {

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.8.3] - 2026-12-06
+### Changed
+- **French translation**: Fully reviewed by Kameleau again, including Zoom toward cursor. Thank you!
+
 ## [14.8.2] - 2026-11-30
 ### Changed
 - **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
