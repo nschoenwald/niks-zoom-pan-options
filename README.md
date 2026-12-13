@@ -5,6 +5,14 @@
 
 Adds touchpad and scroll wheel pan and zoom controls, along with other canvas navigation options for Foundry VTT.
 
+## Installation
+
+This module isn't in Foundry's package browser. To install it, open **Add-on Modules** on Foundry's setup screen, click **Install Module**, paste this URL into **Manifest URL** and click **Install**:
+
+```
+https://github.com/nschoenwald/niks-zoom-pan-options/releases/latest/download/module.json
+```
+
 ## Features
 
 - **Pan/Zoom Modes**:
