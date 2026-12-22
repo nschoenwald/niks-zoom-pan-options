@@ -2,9 +2,9 @@
   "id": "niks-zoom-pan-options",
   "title": "Nik's Zoom / Pan Options",
   "description": "Adds touchpad/scrollwheel zoom/pan support, and other options.",
-  "version": "14.8.3",
+  "version": "14.9.0",
   "compatibility": {
-    "minimum": "13",
+    "minimum": "14.371",
     "verified": "14.371",
     "maximum": "14"
   },

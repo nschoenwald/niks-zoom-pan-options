@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.9.0] - 2026-12-23
+### Fixed
+- **Middle-mouse drag while drawing**: panning with the middle mouse button while drawing a region, wall or other shape no longer stops after the first movement, and no longer breaks the shape.
+- **Regions and ambient sounds**: they can now be rotated with the scroll wheel in Touchpad and Alternative mode too.
+- **Elevation with a touchpad**: in Touchpad and Alternative mode, one swipe no longer changes the elevation by dozens of steps while measuring with the ruler.
+- **Touchpad zoom speed**: switching to Touchpad mode in the settings window now really sets a zoom speed of 0 to 10. Before, only the notification said so.
+- **Empty speed settings**: clearing the zoom or pan speed no longer stops zooming or panning. The default is used instead.
+- **Setup prompt**: choosing Mouse now also switches back to Mouse mode if another mode was active.
+
+### Changed
+- **Elevation of a dragged token in Touchpad mode**: Ctrl+scroll now changes it in full steps and Ctrl+Shift+scroll in small steps, the same keys as in Foundry. Pinching still zooms while you drag.
+- **Zoom speed**: a single scroll event now zooms by 25% at most, so a mouse wheel no longer makes huge jumps at touchpad zoom speeds.
+- **Foundry 14.371** or newer is now required.
+
 ## [14.8.3] - 2026-12-06
 ### Changed
 - **French translation**: Fully reviewed by Kameleau again, including Zoom toward cursor. Thank you!
